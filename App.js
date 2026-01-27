@@ -1,77 +1,100 @@
 import React, { Component } from 'react'
-import { View, Text, Image, Button, StyleSheet, TextInput, TouchableOpacity, TouchableWithoutFeedbackBase } from 'react-native'
-class App extends Component {
+import { View, Text, Image, Switch, StyleSheet, TextInput, TouchableOpacity, ScrollView, FlatList } from 'react-native'
+import { Picker } from '@react-native-picker/picker'
+import Slider from '@react-native-community/slider';
 
+let colors = {
+  primary: "#7f0aca"
+}
+class App extends Component {
   constructor(props) {
     super(props)
     this.state = {
-      numero: 0,
-      botao: "Já",
-      ultimo: null
+      dados_usuario: {
+        nome: "",
+        idade: 16,
+        sexo: 'M',
+        limite: 1000,
+        estudante: false
+      },
+      clicou: false
     }
-    this.start = this.start.bind(this)
-    this.clean = this.clean.bind(this)
-    //variavel do timer
-    this.timer = null;
-  }
-
-  start() {
-
-    if (this.timer != null) {
-      clearInterval(this.timer);
-      this.timer = null
-      this.setState({
-        botao: "Já"
-      })
-    } else {
-      this.setState({
-        botao: "Parar"
-      })
-      this.timer = setInterval(() => {
-        this.setState({ numero: this.state.numero + 0.01 })
-      }, 10);
-    }
-  }
-  clean() {
-    if (this.timer != null) {
-      clearInterval(this.timer)
-      this.timer = null
-     
-    }
-    this.setState({ ultimo:this.state.numero,numero: 0, botao: 'Já' })
 
   }
+
   render() {
     return (
       <View style={styles.container}>
-        <Image source={require("./src/cronometro.png")}
-          style={styles.cronometro} />
+        <Text style={styles.title}>Banco NeuBank</Text>
+        {!this.state.clicou ?
+          <View style={styles.box}>
+            <Text style={styles.formLabel}>Nome</Text>
+            <TextInput style={styles.inputText} onChangeText={
+              (value) => this.setState({ dados_usuario: { ...this.state.dados_usuario, nome: value } })}
+              placeholder='João da Silva Santos' />
+            <Text style={styles.formLabel}>Idade</Text>
+            <Slider
+              minimumValue={16}
+              maximumValue={120}
+              onValueChange={(value) => this.setState({ dados_usuario: { ...this.state.dados_usuario, idade: value.toFixed(0) } })}
+              thumbTintColor={colors.primary}
+              minimumTrackTintColor={colors.primary}
+            />
+            <Text>{this.state.dados_usuario.idade} anos</Text>
+            <Text style={styles.formLabel}>Sexo</Text>
+            <Picker
+              onValueChange={(value, index) => this.setState({ dados_usuario: { ...this.state.dados_usuario, sexo: value } })}
+              style={styles.formPicker}
 
-        <Text style={styles.timer}>{this.state.numero.toFixed(2)}</Text>
-        <View style={styles.btnArea}>
-          <TouchableOpacity style={styles.btn} onPress={this.start}>
-            <Text style={styles.btnTexto}>
-              {this.state.botao}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.btn} onPress={this.clean}>
-            <Text style={styles.btnTexto}>
-              Limpar
-            </Text>
-          </TouchableOpacity>
+            >
+              <Picker.item value="F" label="Feminino" />
+              <Picker.item value="M" label="Masculino" />
+            </Picker>
 
+            <Text style={styles.formLabel}>Seu Limite</Text>
+            <Slider
+              minimumValue={100}
+              maximumValue={3000}
+              onValueChange={(value) => this.setState({
+                dados_usuario: {
+                  ...this.state.dados_usuario,
+                  limite: value.toFixed(2)
+                }
+              })}
+              thumbTintColor={colors.primary}
+              minimumTrackTintColor={colors.primary}
+              value={this.state.limite}
+            />
+            <Text>R$ {this.state.dados_usuario.limite}</Text>
+            <View style={{ flexDirection: 'row', alignItems: "center", justifyContent: 'space-between' }}>
+              <Text style={styles.formLabel}>Estudante</Text>
+              <Switch
+                style={styles.formSwitch}
+                value={this.state.dados_usuario.estudante}
+                thumbColor={colors.primary}
+                onValueChange={(value) => this.setState({ dados_usuario: { ...this.state.dados_usuario, estudante: value } })}
+              />
+            </View>
+            <TouchableOpacity style={styles.button} onPress={
+              () => this.state.dados_usuario.nome == '' ?
+                alert("Preencha o nome!") : this.setState({ clicou: true })
+            }>
+              <Text style={{ textAlign: 'center', color: "white" }} > Abrir conta </Text>
+            </TouchableOpacity>
+          </View>
+          :
+          <View style={styles.box}>
+            <Text style={{ fontSize: 25, textAlign: 'center' }}>Conta Cadastrada!</Text>
+            <Text style={{ fontSize: 15 }}>Nome: {this.state.dados_usuario.nome}</Text>
+            <Text>Idade: {this.state.dados_usuario.idade} anos</Text>
+            <Text>Sexo: {this.state.dados_usuario.sexo == "M" ? "Masculino" : "Feminino"}</Text>
+            <Text>Limite: R$ {this.state.dados_usuario.limite}</Text>
+            <Text>É estudante: {this.state.dados_usuario.estudante ? "Sim" : "Não"}</Text>
 
-        </View>
-
-        <View style={styles.areaUltima}>
-          <Text style={styles.textoCorrida}> { this.state.ultimo > 0 ? "Último tempo: " + this.state.ultimo.toFixed(2) +"s" : ""} </Text>
-
-        </View>
+          </View>
+        }
       </View>
-
-
-
-    )
+    );
   }
 }
 export default App;
@@ -79,60 +102,53 @@ export default App;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 20,
+    backgroundColor: colors.primary.toString(),
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#00aeef"
+    gap: 2
   },
-  timer: {
-    marginTop: -160,
-    color: "#fff",
-    fontSize: 65,
-    fontWeight: "bold"
-  },
-  img: {
-    width: 250,
-    height: 250
-  },
-  textoFrase: {
-    color: "#dd7b22",
-    fontSize: 20,
-    margin: 30,
-    fontStyle: "italic",
-    textAlign: "center"
-  },
-  botao: {
-    width: 230,
-    height: 50,
+  inputText: {
+    borderColor: colors.primary,
     borderWidth: 2,
-    borderColor: "#dd7b22",
-    borderRadius: 25
+    borderRadius: 7
   },
-  btnArea: {
-    flexDirection: 'row',
-    marginTop: 70,
-    height: 40
-  },
-  btn: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: "center",
-    backgroundColor: "#fff",
-    height: 40,
-    margin: 17,
-    borderRadius: 9
-  },
-  btnTexto: {
+  box: {
+    textAlign: "center",
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#00aeef'
+    backgroundColor: "#fff",
+    width: "90%",
+    borderRadius: 5,
+    padding: 10,
+    gap: 3,
+    elevation: 8,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.30,
+    shadowRadius: 6.65,
   },
-  areaUltima:{
-    marginTop:40
+  formLabel: {
+    fontSize: 20
   },
-  textoCorrida:{
-    fontSize:25,
-    fontStyle:'italic',
-    color:"#fff"
+  formPicker: {
+    borderColor: colors.primary,
+    borderWidth: 2,
+    borderRadius: 7,
+  },
+  title: {
+    fontSize: 34,
+    color: "#fff",
+    fontFamily: "fantasy"
+  },
+  button: {
+    backgroundColor: colors.primary,
+    padding: 10,
+    textAlign: "center",
+    borderRadius: 7
+  },
+  formSwitch: {
   }
 })
