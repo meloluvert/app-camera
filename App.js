@@ -1,90 +1,40 @@
 import React, { Component } from 'react'
-import { View, Text, Image, Switch, StyleSheet, TextInput, TouchableOpacity, ScrollView, FlatList } from 'react-native'
+import { View, Text, Image, Switch, StyleSheet, TextInput, TouchableOpacity, ScrollView, FlatList, Button, Modal } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker'
-import Lista from './src/Lista';
 import Slider from '@react-native-community/slider';
-
+import Entrar from './src/entrar';
 class App extends Component {
   constructor(props) {
     super(props)
     this.state = {
-      feed: [
-        {
-          id: '1',
-          nome: 'Lucas Silva',
-          descricao: 'Mais um dia de muitos bugs :)',
-          imgperfil: 'https://sujeitoprogramador.com/instareact/fotoPerfil1.png',
-          imgPublicacao: 'https://sujeitoprogramador.com/instareact/foto1.png',
-          likeada: true,
-          likers: 1
-        },
-        {
-          id: '2',
-          nome: 'Matheus',
-          descricao: 'Isso sim é ser raiz!!!!!',
-          imgperfil: 'https://sujeitoprogramador.com/instareact/fotoPerfil2.png',
-          imgPublicacao: 'https://sujeitoprogramador.com/instareact/foto2.png',
-          likeada: false,
-          likers: 0
-        },
-        {
-          id: '3',
-          nome: 'Jose Augusto',
-          descricao: 'Bora trabalhar Haha',
-          imgperfil: 'https://sujeitoprogramador.com/instareact/fotoPerfil3.png',
-          imgPublicacao: 'https://sujeitoprogramador.com/instareact/foto3.png',
-          likeada: false,
-          likers: 3
-        },
-        {
-          id: '4',
-          nome: 'Gustavo Henrique',
-          descricao: 'Isso sim que é TI!',
-          imgperfil: 'https://sujeitoprogramador.com/instareact/fotoPerfil1.png',
-          imgPublicacao: 'https://sujeitoprogramador.com/instareact/foto4.png',
-          likeada: false,
-          likers: 1
-        },
-        {
-          id: '5',
-          nome: 'Guilherme',
-          descricao: 'Boa tarde galera do insta...',
-          imgperfil: 'https://sujeitoprogramador.com/instareact/fotoPerfil2.png',
-          imgPublicacao: 'https://sujeitoprogramador.com/instareact/foto5.png',
-          likeada: false,
-          likers: 32
-        }
-      ]
+      modalVisible: false
     }
+    this.entrar = this.entrar.bind(this)
+    this.fechar = this.fechar.bind(this)
 
+  }
+
+  entrar(){
+    this.setState({
+      modalVisible:true
+    })
+  }
+  fechar(visible){
+    this.setState({
+      modalVisible:visible
+    })
   }
 
   render() {
     return (
         <View style={styles.container}>
-          <View style={styles.header}>
-            <TouchableOpacity>
-              <Image
-                source={require('./src/img/logo.png')}
-                style={styles.logo}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <Image
-                source={require('./src/img/send.png')}
-                style={styles.send}
-              />
-            </TouchableOpacity>
-
-
-          </View>
-          <FlatList
-          showsHorizontalScrollIndicator={false}
-          data={this.state.feed}
-          keyExtractor={(item) => item.id}
-          renderItem={({item}) => <Lista data={item}/>}
-          />
+          <Button title="Entrar"  onPress={this.entrar}/>
+          <Modal  transparent={true} animationType='slide' visible={this.state.modalVisible} >
+            <View style={{margin:15, flex:1, alignItems:'center', justifyContent:"center"}}>
+            <Entrar fechar={()=> this.fechar(false)}/>
+              </View>
+          </Modal>
         </View>
     );
   }
@@ -95,24 +45,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     marginTop: 25,
+    alignItems:'center',
+    justifyContent:"center"
 
   },
-  header: {
-    height: 55,
-    backgroundColor: "white",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: 5,
-    borderBottomWidth: 0.2,
-    shadowColor: "#000",
-    elevation: 1
-  },
-  send: {
-    width: 23,
-    height: 23
-  },
-  logo: {
-  }
 
 })
