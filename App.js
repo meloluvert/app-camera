@@ -1,93 +1,45 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { View, Text, Image, Switch, StyleSheet, TextInput, ActivityIndicator, FlatList, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Keyboard } from 'react-native'
-import PickerItem from './src/components/PickerItem';
-import { api } from './src/services/api';
 
 export default function App() {
-
-  const [loading, setLoading] = useState(false)
-  const [cep, setCep] = useState(0)
-  const [cepUser, setCepUser] = useState(null)
-  const inputRef = useRef()
-  useEffect(() => {
-
-  }, [])
-
-  function limpar() {
-    setCep('')
-    inputRef.current.focus()
-    setCepUser(null)
-  }
-  async function buscar() {
-    setLoading(true)
-    if(cep === ''){
-      alert("digite um cep válido")
-      return;
-    }
-    try{
-      
-      const response = await api.get(`/${cep}/json`)
-      setCepUser(response.data)
-    }catch(error){
-      alert(error)
-    }finally{
-      Keyboard.dismiss
-      setLoading(false)
-    }
-    
-  }
-
-  if (loading) {
-    return (
-      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#101215" }}>
-        <ActivityIndicator color="#fff" size="large" />
-      </View>
-
-    )
-  }
+  const max = 20
+  const [quantidade, setQuantidade] = useState(20)
+  
+ 
   return (
 
-    <KeyboardAvoidingView style={styles.container}>
-      <View style={{ alignItems: "center" }}>
-        <Text style={styles.text}>Digite o cep desejado</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ex: 25900270"
-          value={cep}
-          onChangeText={(texto) => setCep(texto)}
-          keyboardType='numeric'
-          ref={inputRef}
-        />
+    <SafeAreaView style={styles.container}>
+     <Text style={styles.tituloQtd}>Pessoas no restaurante</Text>
+     <View style={styles.areaQtd}>
+      <Text style={styles.textQtd}>{quantidade}</Text>
+      
+     </View>
+     {quantidade === max &&
+     <Text style={styles.maxQtdWarning}>Já está no limite de pessoas</Text>
+}
 
-      </View>
-      <View style={styles.areaBtn}>
-        <TouchableOpacity 
-        style={[styles.botao, { backgroundColor: "#1d75cd" }]}
-        onPress={buscar}
-        >
-          <Text style={styles.botaoText}>Buscar</Text>
-        </TouchableOpacity>
+  <View style={styles.areaBtn}>
+    <TouchableOpacity style={[styles.button,quantidade == max && styles.disabledButton ]}>
+      <Text style={[styles.textButton]}
+       onPress={()=> {
+        if ( quantidade == max) return;
+        setQuantidade(quantidade+1)
 
-        <TouchableOpacity style={[styles.botao, { backgroundColor: "#cd3e1d" }]}>
-          <Text style={styles.botaoText}
-          onPress={limpar}
-          >Limpar</Text>
-        </TouchableOpacity>
+      }}
+      
+      >Adicionar</Text>
+    </TouchableOpacity>
+    <TouchableOpacity style={[styles.button,quantidade == 0 && styles.disabledButton ]}>
+      <Text style={styles.textButton}
+        onPress={()=> {
+          if ( quantidade == 0) return;
+          setQuantidade(quantidade-1)
 
-      </View>
-      {cepUser && (
-      <View style={styles.resultado}>
-        <Text style={styles.itemText}>CEP: {cepUser.cep}</Text>
-        <Text style={styles.itemText}>Logradouro: {cepUser.logradouro}</Text>
-        <Text style={styles.itemText}>Bairro: {cepUser.bairro} </Text>
-        <Text style={styles.itemText}>Cidade: {cepUser.localidade} </Text>
-        <Text style={styles.itemText}>estado: {cepUser.uf}</Text>
-
-
-
-      </View>
-      )}
-    </KeyboardAvoidingView>
+        }}
+      >Remover</Text>
+    </TouchableOpacity>
+  </View>
+    </SafeAreaView>
 
   );
 
@@ -97,47 +49,56 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "",
-  },
+    alignItems:'center',
+    justifyContent:"center",
+    gap:7
+  },  
   text: {
     marginVertical: 25,
     fontSize: 25,
     fontWeight: "bold"
 
   },
-  input: {
-    fontSize: 16,
-    borderWidth: 1,
-    width: "90%",
-    color: "#000",
-    fontWeight: "500",
-    padding: 10,
-    borderColor: "#DDD",
-    borderRadius: 5
+  areaQtd:{
+    backgroundColor:"#141414",
+    padding:10,
+    borderRadius:5,
+  }
+  ,
+  tituloQtd:{
+    fontSize:20
+  }
+  ,
+  textQtd:{
+    color:"white",
+    fontSize:30
   },
-  areaBtn: {
-    alignItems: "center",
-    flexDirection: "row",
-    marginTop: 15,
-    justifyContent: "space-around"
-  },
-  botao: {
-    height: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 5,
-    padding: 5
-  },
-  botaoText: {
-    fontSize: 20, color: "white"
-  },
-  resultado: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+  button:{
+    backgroundColor:"#027afe",
+    padding:7,
+    borderRadius:5,
     
   },
-  itemText: {
-    fontSize: 22
+  textButton:{
+    fontSize:20,
+    color:"white"
+  },
+  areaBtn:{
+    justifyContent:"center",
+    flexDirection:"row",
+    width:"90%",
+    gap:20
+
+  },
+  disabledButton:{
+    backgroundColor:"#ddd"
+  },
+  maxQtdWarning:{
+    padding:3,
+    color:"#613000",
+    backgroundColor:"#f9b032",
+    borderRadius:5,
+    fontSize:15
   }
 
 
