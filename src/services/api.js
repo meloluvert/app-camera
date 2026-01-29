@@ -1,9 +1,5 @@
 import axios from "axios"
 
-//sujeitoprogramador.com/r-api/?api=filmes
-
-const api = axios.create({
-    baseURL: "https://sujeitoprogramador.com/"
+export const api = axios.create({
+    baseURL: "https://viacep.com.br/ws"
 })
-
-export default api;

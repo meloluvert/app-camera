@@ -1,40 +1,93 @@
-import React, { useEffect, useState } from 'react'
-import { View, Text, Image, Switch, StyleSheet, TextInput, ActivityIndicator, FlatList } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Picker } from '@react-native-picker/picker'
-import api from './src/services/api';
-import Filme from './src/components/filme';
+import React, { useEffect, useState, useRef } from 'react'
+import { View, Text, Image, Switch, StyleSheet, TextInput, ActivityIndicator, FlatList, TouchableOpacity, SafeAreaView, KeyboardAvoidingView, Keyboard } from 'react-native'
+import PickerItem from './src/components/PickerItem';
+import { api } from './src/services/api';
 
 export default function App() {
-  //sujeitoprogramador.com/r-api/?api=filmes
-  const [filmes, setFilmes] = useState([]);
-  const [loading, setLoading] = useState(true)
-  useEffect(() => {
-    async function loadFilmes(params) {
-      const response = await api.get("r-api/?api=filmes")
 
-      setFilmes(response.data)
+  const [loading, setLoading] = useState(false)
+  const [cep, setCep] = useState(0)
+  const [cepUser, setCepUser] = useState(null)
+  const inputRef = useRef()
+  useEffect(() => {
+
+  }, [])
+
+  function limpar() {
+    setCep('')
+    inputRef.current.focus()
+    setCepUser(null)
+  }
+  async function buscar() {
+    setLoading(true)
+    if(cep === ''){
+      alert("digite um cep válido")
+      return;
+    }
+    try{
+      
+      const response = await api.get(`/${cep}/json`)
+      setCepUser(response.data)
+    }catch(error){
+      alert(error)
+    }finally{
+      Keyboard.dismiss
       setLoading(false)
     }
-    loadFilmes()
-  }, [])
+    
+  }
+
   if (loading) {
     return (
-      <View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
-
-        <ActivityIndicator color={"#121212"} size={100} />
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#101215" }}>
+        <ActivityIndicator color="#fff" size="large" />
       </View>
+
     )
   }
   return (
 
-    <View style={styles.container}>
-      <FlatList
-        data={filmes}
-        keyExtractor={item => String(item.id)}
-        renderItem={({ item }) => <Filme data={item} />}
-      />
-    </View>
+    <KeyboardAvoidingView style={styles.container}>
+      <View style={{ alignItems: "center" }}>
+        <Text style={styles.text}>Digite o cep desejado</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Ex: 25900270"
+          value={cep}
+          onChangeText={(texto) => setCep(texto)}
+          keyboardType='numeric'
+          ref={inputRef}
+        />
+
+      </View>
+      <View style={styles.areaBtn}>
+        <TouchableOpacity 
+        style={[styles.botao, { backgroundColor: "#1d75cd" }]}
+        onPress={buscar}
+        >
+          <Text style={styles.botaoText}>Buscar</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={[styles.botao, { backgroundColor: "#cd3e1d" }]}>
+          <Text style={styles.botaoText}
+          onPress={limpar}
+          >Limpar</Text>
+        </TouchableOpacity>
+
+      </View>
+      {cepUser && (
+      <View style={styles.resultado}>
+        <Text style={styles.itemText}>CEP: {cepUser.cep}</Text>
+        <Text style={styles.itemText}>Logradouro: {cepUser.logradouro}</Text>
+        <Text style={styles.itemText}>Bairro: {cepUser.bairro} </Text>
+        <Text style={styles.itemText}>Cidade: {cepUser.localidade} </Text>
+        <Text style={styles.itemText}>estado: {cepUser.uf}</Text>
+
+
+
+      </View>
+      )}
+    </KeyboardAvoidingView>
 
   );
 
@@ -43,7 +96,49 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "",
   },
+  text: {
+    marginVertical: 25,
+    fontSize: 25,
+    fontWeight: "bold"
+
+  },
+  input: {
+    fontSize: 16,
+    borderWidth: 1,
+    width: "90%",
+    color: "#000",
+    fontWeight: "500",
+    padding: 10,
+    borderColor: "#DDD",
+    borderRadius: 5
+  },
+  areaBtn: {
+    alignItems: "center",
+    flexDirection: "row",
+    marginTop: 15,
+    justifyContent: "space-around"
+  },
+  botao: {
+    height: 50,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 5,
+    padding: 5
+  },
+  botaoText: {
+    fontSize: 20, color: "white"
+  },
+  resultado: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    
+  },
+  itemText: {
+    fontSize: 22
+  }
 
 
 })
