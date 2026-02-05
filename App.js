@@ -1,51 +1,35 @@
 
 import React, { useEffect, useState, useRef, use } from 'react'
-import { View, Text, Image, Switch, StyleSheet, Animated } from 'react-native'
+import { View, Text, Image, Switch, StyleSheet, Animated, TouchableOpacity } from 'react-native'
+import * as Animatable from "react-native-animatable"
+
+
+
 
 export default function App() {
+  const buttonRef = useRef(null)
+  const ButtonAnimated = Animatable.createAnimatableComponent(TouchableOpacity)
 
-  const larguraAnimada = useRef(new Animated.Value(0)).current
-  const alturaAnimada = useRef(new Animated.Value(0)).current
-  const opacidadeAnimada = useRef(new Animated.Value(1)).current
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(larguraAnimada, {
-        toValue: 100,
-        duration: 1000,
-        useNativeDriver: false
-      },
-      ),
-      Animated.timing(alturaAnimada, {
-        toValue: 100,
-        duration: 400,
-        useNativeDriver: false
-      })]
-    ).start(() => {
-      alert("animação cabou-se")
-    })
-  }, [])
-
-
-  let porcentagemLargura = larguraAnimada.interpolate({
-    inputRange: [0, 100],
-    outputRange: ['0%', '100%']
-  })
-
-  let porcentagemAltura = alturaAnimada.interpolate({
-    inputRange: [0, 100],
-    outputRange: ['0%', '100%']
-  })
+  function handleClick() {
+    buttonRef.current.shake()
+  }
   return (
     <View style={styles.container}>
-      <Animated.View style={{
-        width: porcentagemLargura,
-        height: porcentagemAltura,
-        opacity: opacidadeAnimada,
-        backgroundColor: "#4169e1",
-        justifyContent: "center"
-      }}>
+      <Animatable.Text
 
-      </Animated.View>
+        style={styles.title}
+        animation={"lightSpeedOut"}
+        iterationCount={Infinity}
+        duration={20000}
+      >Eu mesmo</Animatable.Text>
+
+      <ButtonAnimated style={styles.button} animation={"slideInUp"} ref={buttonRef}
+      
+      onPress={
+        handleClick
+      }>
+        <Text style={{ color: "#fff" }}>Animar</Text>
+      </ButtonAnimated>
     </View>
 
   );
@@ -58,6 +42,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: "center",
   },
-
-
+  title: {
+    fontSize: 25,
+  },
+  button: {
+    width: '70%',
+    height: 30,
+    backgroundColor: "#121212",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 10,
+    borderRadius: 10
+  }
 })
