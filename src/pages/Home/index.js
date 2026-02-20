@@ -1,110 +1,113 @@
-import React, { useEffect, useState } from "react";
-import { TouchableOpacity, Modal } from "react-native";
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useContext, useState } from "react";
+import { View, Text, StyleSheet, FlatList, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {Feather} from "@expo/vector-icons";
+import Product from "../../components/Product";
+import { CartContext } from "../../contexts/CartContext";
 
-import { Background, ListBalance, Area, Title, List } from "./styles";
-import api from "../../services/api";
-import Header from "../../components/Header";
-import { format } from 'date-fns';
-import { useIsFocused } from "@react-navigation/native";
-import BalanceItem from "../../components/BalanceItem";
-import HistoricoList from "../../components/HistoricoList";
-import CalendarModal from "../../components/CalendarModal";
-
-export default function Home() {
-    const [listBalance, setListBalance] = useState([]);
-    const isFocused = useIsFocused();
-    const [dateMovements, setDateMovements] = useState(new Date());
-    const [movements, setMovements] = useState([]);
-    const [modalVisible, setModalVisible] = useState(false);
-    useEffect(() => {
-        let isActive = true;
-
-        async function loadMovements() {
-            let date = new Date(dateMovements);
-            let onlyDate = date.valueOf() + date.getTimezoneOffset() * 60 * 1000;
-            let dateFormatted = format(onlyDate, 'dd/MM/yyyy');
-            const receives = await api.get('/receives', {
-                params: {
-                    date: dateFormatted
-                }
-            });
-            const balance = await api.get('/balance', {
-                params: {
-                    date: dateFormatted
-                }
-            });
-            if (isActive) {
-                setMovements(receives.data);
-                setListBalance(balance.data);
-            }
-
+export default function Home({ navigation }) {
+    const { cart, addItemToCart } = useContext(CartContext);
+    const [products, setProducts] = useState([
+        {
+            id: '1',
+            name: "Coca cola",
+            price: 19.90
+        },
+        {
+            id: '2',
+            name: "Chocolate",
+            price: 6.50
+        },
+        {
+            id: '4',
+            name: "Queijo 500g",
+            price: 15
+        },
+        {
+            id: '5',
+            name: "Batata frita",
+            price: 23.90
+        },
+        {
+            id: '6',
+            name: "Guarana lata",
+            price: 6.00
         }
-
-        loadMovements();
-        return () => { isActive = false; }
-    }, [isFocused, dateMovements]);
-
-    async function handleDelete(id) {
-        try {
-            await api.delete(`/receives/delete`, {
-                params: {
-                    item_id: id
-                }
-            });
-            setDateMovements(new Date());
-        } catch (error) {
-            console.log(error)
-        }
+    ]);
+    function handleAddToCart(item) {
+        addItemToCart(item);
     }
-    function filterDateMovements(dateSeletced) {
-        setDateMovements(dateSeletced);
-    }
+
+
     return (
-        <Background>
-            <Header title="Minhas movimentações" />
-            <ListBalance
-                data={listBalance}
-
-                showsVerticalScrollIndicator={false}
-                horizontal={true}
-                keyExtractor={(item) => item.tag}
-
-                renderItem={({ item }) => <BalanceItem data={item} />}
-            />
-
-            <Area>
-                <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}
-                
-                onPress={() => setModalVisible(true)}
+        <SafeAreaView style={styles.safeArea}>
+            <View style={styles.header}>
+                <Text style={styles.headerTitle}>Lista de produtos</Text>
+                <TouchableOpacity 
+                    style={styles.cartContainer}
+                    onPress={() => navigation.navigate('Cart')}
                 >
-
-                    <MaterialIcons name="event" size={24} color="#121212" />
-                    <Title>Últimos registros</Title>
+                    <Feather name="shopping-cart" size={24} color="#000" />
+                        <View style={styles.badge}>
+                            <Text style={styles.badgeText}>{cart?.length}</Text>
+                        </View>
                 </TouchableOpacity>
-            </Area>
+            </View>
 
-            <List
-                data={movements}
+            <View style={styles.container}>
+            <FlatList
+                data={products}
                 keyExtractor={(item) => item.id}
-                renderItem={({ item }) => <HistoricoList data={item} deleteItem={handleDelete} />}
-                showsVerticalScrollIndicator={false}
-
-                contentContainerStyle={{ paddingBottom: 20 }}
-
+                renderItem={({ item }) => (
+                    <Product item={item} onAddToCart={(item) => handleAddToCart(item)} />
+                )}
             />
-
-            <Modal
-                animationType="fade"
-                transparent={true}
-                visible={modalVisible}
-                onRequestClose={() => setModalVisible(false)}
-            >
-                <CalendarModal 
-                setVisible={() => setModalVisible(false)} 
-                handleFilter={filterDateMovements}
-                />
-            </Modal>
-        </Background>
+            </View>
+        </SafeAreaView>
     )
 }
+
+export const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#fff',
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: '#eee',
+    },
+    headerTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#000',
+    },
+    cartContainer: {
+        position: 'relative',
+        padding: 8,
+    },
+    badge: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        backgroundColor: '#50c16f',
+        borderRadius: 10,
+        width: 20,
+        height: 20,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    badgeText: {
+        color: '#fff',
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
+    container: {
+        flex: 1,    
+        backgroundColor: '#fff',
+    }
+});
